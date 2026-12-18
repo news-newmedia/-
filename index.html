@@ -957,3 +957,3762 @@ main {
 }
 
 </style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     ヘッダー
+========================= -->
+
+<header>
+
+<div class="header-inner">
+
+<div
+  class="logo"
+  onclick="loadNews()">
+  Melodia News
+</div>
+
+
+<div class="search">
+
+<input
+  id="searchInput"
+  placeholder="ニュースを検索..."
+  oninput="searchNews()">
+
+</div>
+
+
+<div class="header-buttons">
+
+<button
+  onclick="openMyPage()">
+👤
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+
+<!-- =========================
+     ジャンルナビ
+========================= -->
+
+<nav>
+
+<div
+  id="topicNav"
+  class="nav-inner">
+
+<button onclick="loadNews()">
+トップ
+</button>
+
+</div>
+
+</nav>
+
+
+<!-- =========================
+     メイン
+========================= -->
+
+<main>
+
+
+<section class="hero">
+
+<h1>
+Melodia News
+</h1>
+<p>
+いま知りたいニュースを、ひとつの場所に
+</p>
+
+</section>
+
+
+
+<!-- =========================
+     お知らせ表示（追加）
+========================= -->
+
+<section
+  id="noticeSection"
+  class="notice-section">
+
+<h2>
+お知らせ
+</h2>
+
+<div
+  id="noticeText"
+  class="notice-text">
+</div>
+
+</section>
+
+
+<h2 class="section-title">
+最新ニュース
+</h2>
+
+
+<div
+  id="newsContainer"
+  class="news-grid">
+</div>
+</main>
+
+
+<!-- =========================
+     PC右下 投稿
+========================= -->
+
+<button
+  class="desktop-post-button"
+  onclick="openAdmin()">
+
+＋ 投稿
+
+</button>
+
+
+<!-- =========================
+     スマホ下部ナビ
+========================= -->
+
+<div class="bottom-nav">
+
+<button
+  onclick="loadNews()">
+
+⌖<br>
+ホーム
+
+</button>
+
+
+<button
+  onclick="openMyPage()">
+
+👤<br>
+マイページ
+
+</button>
+
+
+<button
+  onclick="openAdmin()">
+
+＋<br>
+投稿
+
+</button>
+
+</div>
+
+
+
+<!-- =========================
+     ニュース詳細
+========================= -->
+
+<div
+  id="articleModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2 id="articleTitle"></h2>
+
+<button
+  class="close"
+  onclick="closeModal('articleModal')">
+×
+</button>
+
+</div>
+
+
+<div
+  id="articleMeta"
+  class="news-date">
+</div>
+
+
+<div
+  id="articleBody"
+  class="article-body">
+</div>
+
+
+<hr>
+
+
+<h3>
+コメント
+</h3>
+
+
+<div id="comments"></div>
+
+
+<div class="comment-form">
+
+<input
+  id="commentInput"
+  placeholder="コメントを書く...">
+
+<button
+  class="primary"
+  onclick="postComment()">
+
+送信
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     マイページ
+========================= -->
+
+<div
+  id="myPageModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2>
+マイページ
+</h2>
+
+<button
+  class="close"
+  onclick="closeModal('myPageModal')">
+×
+</button>
+
+</div>
+
+
+<div class="profile">
+
+<div class="avatar">
+👤
+</div>
+
+
+<div
+  id="myDisplayName"
+  class="profile-name">
+名無し
+</div>
+
+
+<div
+  id="myUserId"
+  class="user-id">
+</div>
+
+
+<div class="profile-actions">
+
+<button
+  class="primary"
+  onclick="openEditName()">
+
+名前を変更
+
+</button>
+
+</div>
+
+</div>
+
+
+<hr>
+
+
+<h3>
+ユーザーを検索
+</h3>
+
+<div class="user-search">
+
+<input
+  id="userSearchInput"
+  type="search"
+  maxlength="30"
+  placeholder="名前を入力..."
+  onkeydown="if(event.key === 'Enter') searchUsers()">
+
+<button
+  class="primary"
+  onclick="searchUsers()">
+検索
+</button>
+
+</div>
+
+<div
+  id="userSearchResults"
+  class="user-search-results">
+</div>
+
+
+<hr>
+
+
+<h3>
+フォロー中
+</h3>
+
+
+<div
+  id="followingList"
+  class="follow-list">
+</div>
+
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     名前設定
+========================= -->
+
+<div
+  id="nameModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2>
+名前を設定
+</h2>
+
+<button
+  class="close"
+  onclick="closeModal('nameModal')">
+×
+</button>
+
+</div>
+
+
+<p>
+サイトで表示する名前を設定してください。
+</p>
+
+
+<div class="form-group">
+
+<label>
+名前
+</label>
+
+<input
+  id="displayNameInput"
+  maxlength="30"
+  placeholder="例：宇宙好き">
+
+</div>
+
+
+<button
+  class="primary"
+  onclick="saveDisplayName()">
+
+保存
+
+</button>
+
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     他ユーザープロフィール
+========================= -->
+
+<div
+  id="profileModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2>
+プロフィール
+</h2>
+
+<button
+  class="close"
+  onclick="closeModal('profileModal')">
+×
+</button>
+
+</div>
+
+
+<div class="profile">
+
+<div class="avatar">
+👤
+</div>
+
+
+<div
+  id="profileDisplayName"
+  class="profile-name">
+</div>
+
+
+<div
+  id="profileUserId"
+  class="user-id">
+</div>
+
+
+<div class="profile-actions">
+
+<button
+  id="followButton"
+  class="primary">
+
+フォローする
+
+</button>
+
+
+<button
+  class="secondary"
+  onclick="openChatFromProfile()">
+
+チャット
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     チャット
+========================= -->
+
+<div
+  id="chatModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2 id="chatTitle">
+チャット
+</h2>
+
+<button
+  class="close"
+  onclick="closeModal('chatModal')">
+×
+</button>
+
+</div>
+
+
+<div
+  id="chatList"
+  class="chat-list">
+</div>
+
+
+<div class="chat-input">
+
+<input
+  id="chatInput"
+  placeholder="メッセージ...">
+
+
+<button
+  class="primary"
+  onclick="sendChat()">
+
+送信
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     管理者ニュース投稿
+========================= -->
+
+<div
+  id="adminModal"
+  class="modal">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2>
+管理者
+</h2>
+
+<button
+  class="close"
+  onclick="closeModal('adminModal')">
+×
+</button>
+
+</div>
+
+
+<!-- =========================
+     管理者認証
+========================= -->
+
+<div class="form-group">
+
+<label>
+管理者トークン
+</label>
+
+<input
+  id="adminToken"
+  type="password"
+  placeholder="管理者トークンを入力">
+
+</div>
+
+
+<button
+  class="primary"
+  onclick="authenticateAdmin()">
+
+管理者として認証
+
+</button>
+
+
+<div
+  id="adminAuthStatus"
+  class="admin-auth-status">
+
+管理者トークンを入力して認証してください。
+
+</div>
+
+
+<!-- =========================
+     管理者パネル
+========================= -->
+
+<div
+  id="adminPanel"
+  class="admin-panel">
+
+
+<!-- =========================
+     トピック設定
+========================= -->
+
+<div class="admin-section">
+
+<h3>
+トピック設定
+</h3>
+
+<p>
+サイト上部に表示するトピックを設定できます。
+</p>
+
+
+<div
+  id="adminTopicList"
+  class="admin-topic-list">
+</div>
+
+
+<div class="topic-add">
+
+<input
+  id="newTopicInput"
+  maxlength="30"
+  placeholder="新しいトピック名">
+
+
+<button
+  class="secondary"
+  onclick="addTopic()">
+
+＋ 追加
+
+</button>
+
+</div>
+
+
+<br>
+
+
+<button
+  class="primary"
+  onclick="saveTopics()">
+
+トピックを保存
+
+</button>
+
+</div>
+
+
+<!-- =========================
+     お知らせ管理（追加）
+========================= -->
+
+<div class="admin-section">
+
+<h3>
+お知らせ管理
+</h3>
+
+<p>
+トップページに表示するお知らせを編集できます。
+</p>
+
+<div class="form-group">
+
+<label>
+お知らせの文章
+</label>
+
+<textarea
+  id="adminNoticeText"
+  placeholder="トップページに表示する文章を入力してください。"></textarea>
+
+</div>
+
+<button
+  class="primary"
+  onclick="saveNotice()">
+
+お知らせを保存
+
+</button>
+
+</div>
+
+
+<!-- =========================
+     記事管理（追加機能）
+========================= -->
+
+<div class="admin-section">
+
+<h3>
+記事管理
+</h3>
+
+<p>
+公開中の記事を非表示にしたり、不要な記事を削除したりできます。
+</p>
+
+<div
+  id="adminNewsList"
+  class="admin-topic-list">
+
+<div class="empty">
+記事を読み込んでいます...
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =========================
+     ニュース投稿
+========================= -->
+
+<div class="admin-section">
+
+<h3>
+ニュースを追加
+</h3>
+
+
+<div class="form-group">
+
+<label>
+タイトル
+</label>
+
+<input
+  id="newsTitle">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+概要
+</label>
+
+<input
+  id="newsSummary">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+ジャンル
+</label>
+
+<select id="newsGenre">
+</select>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+本文
+</label>
+
+<textarea
+  id="newsBody"></textarea>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+画像URL（任意）
+</label>
+
+<input
+  id="newsImage">
+
+</div>
+
+
+<button
+  class="primary"
+  onclick="createNews()">
+
+ニュースを公開
+
+</button>
+
+</div>
+
+
+</div>
+</div>
+</div>
+
+
+
+<script>
+
+/* =========================
+   API
+========================= */
+
+const API_URL =
+"https://news-api.taka30551.workers.dev";
+
+
+/* =========================
+   状態
+========================= */
+
+let allNews = [];
+
+let currentNews = null;
+
+let currentProfileUserId = null;
+
+let currentChatUserId = null;
+
+
+/*
+   管理者トークンは
+   ページを開いている間だけ保持します。
+
+   localStorageには保存しません。
+*/
+
+let adminToken = "";
+
+
+/*
+   現在のトピック
+*/
+
+let topics = [];
+
+
+/*
+   管理者画面で編集中のトピック
+*/
+
+let editingTopics = [];
+
+
+/* =========================
+   ユーザーID
+========================= */
+
+function getUserId() {
+
+  let id =
+    localStorage.getItem(
+      "newsHubUserId"
+    );
+
+  if (!id) {
+
+    id =
+      "user_" +
+      crypto.randomUUID();
+
+    localStorage.setItem(
+      "newsHubUserId",
+      id
+    );
+
+  }
+
+  return id;
+
+}
+
+
+/* =========================
+   表示名
+========================= */
+
+function getDisplayName() {
+
+  return (
+    localStorage.getItem(
+      "newsHubDisplayName"
+    ) || "名無し"
+  );
+
+}
+
+
+/* =========================
+   ユーザー読み込み
+========================= */
+
+async function loadUser() {
+
+  const userId =
+    getUserId();
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/user?userId=${encodeURIComponent(userId)}`
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      data.success &&
+      data.user
+    ) {
+
+      localStorage.setItem(
+        "newsHubDisplayName",
+        data.user.displayName ||
+        "名無し"
+      );
+
+    }
+
+  } catch (error) {
+
+    console.log(error);
+
+  }
+
+}
+
+
+/* =========================
+   お知らせ読み込み（追加）
+========================= */
+
+async function loadNotice() {
+
+  const section =
+    document.getElementById(
+      "noticeSection"
+    );
+
+  const text =
+    document.getElementById(
+      "noticeText"
+    );
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/notice`
+      );
+
+    if (!response.ok) {
+
+      throw new Error(
+        "notice API error"
+      );
+
+    }
+
+    const data =
+      await response.json();
+
+    const notice =
+      data.notice || "";
+
+    if (notice.trim()) {
+
+      text.textContent =
+        notice;
+
+      section.style.display =
+        "block";
+
+    } else {
+
+      text.textContent =
+        "";
+
+      section.style.display =
+        "none";
+
+    }
+
+    // 管理者画面の編集欄にも反映
+    const adminInput =
+      document.getElementById(
+        "adminNoticeText"
+      );
+
+    if (adminInput) {
+
+      adminInput.value =
+        notice;
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "お知らせ読み込みエラー:",
+      error
+    );
+
+    section.style.display =
+      "none";
+
+  }
+
+}
+
+
+/* =========================
+   お知らせ保存（追加）
+========================= */
+
+async function saveNotice() {
+
+  if (!adminToken) {
+
+    alert(
+      "先に管理者認証をしてください"
+    );
+
+    return;
+
+  }
+
+  const input =
+    document.getElementById(
+      "adminNoticeText"
+    );
+
+  const notice =
+    input.value.trim();
+
+  if (notice.length > 5000) {
+
+    alert(
+      "お知らせは5000文字以内にしてください"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/notice`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+
+            "Authorization":
+              `Bearer ${adminToken}`
+          },
+
+          body: JSON.stringify({
+            notice
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      if (response.status === 401) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display =
+          "none";
+
+        document.getElementById(
+          "adminAuthStatus"
+        ).textContent =
+          "管理者トークンが無効です。";
+
+      }
+
+      alert(
+        data.message ||
+        "お知らせを保存できませんでした"
+      );
+
+      return;
+
+    }
+
+    // 保存成功後、トップページの表示を更新
+    await loadNotice();
+
+    alert(
+      "お知らせを保存しました"
+    );
+
+  } catch (error) {
+
+    console.error(
+      "お知らせ保存エラー:",
+      error
+    );
+
+    alert(
+      "お知らせを保存できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   トピック読み込み
+========================= */
+
+async function loadTopics() {
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/topics`
+      );
+
+    if (!response.ok) {
+
+      throw new Error(
+        "topics API error"
+      );
+
+    }
+
+    const data =
+      await response.json();
+
+    if (
+      data.success &&
+      Array.isArray(data.topics)
+    ) {
+
+      topics =
+        data.topics;
+
+    } else {
+
+      topics = [];
+
+    }
+
+    renderTopicNav();
+
+    renderGenreSelect();
+
+  } catch (error) {
+
+    console.error(
+      "トピック読み込みエラー:",
+      error
+    );
+
+    topics = [
+      "国内",
+      "社会",
+      "世界",
+      "経済",
+      "科学",
+      "宇宙",
+      "AI",
+      "テクノロジー",
+      "音楽",
+      "ゲーム",
+      "スポーツ",
+      "映画・アニメ"
+    ];
+
+    renderTopicNav();
+
+    renderGenreSelect();
+
+  }
+
+}
+
+
+/* =========================
+   ナビゲーション表示
+========================= */
+
+function renderTopicNav() {
+
+  const nav =
+    document.getElementById(
+      "topicNav"
+    );
+
+  if (!nav) {
+    return;
+  }
+
+  let html = `
+    <button onclick="loadNews()">
+      トップ
+    </button>
+  `;
+
+  topics.forEach(
+    topic => {
+
+      html += `
+        <button
+          onclick="loadNews('${escapeJs(topic)}')">
+
+          ${escapeHtml(topic)}
+
+        </button>
+      `;
+
+    }
+  );
+
+  nav.innerHTML =
+    html;
+
+}
+
+
+/* =========================
+   ニュースジャンル選択
+========================= */
+
+function renderGenreSelect() {
+
+  const select =
+    document.getElementById(
+      "newsGenre"
+    );
+
+  if (!select) {
+    return;
+  }
+
+  const oldValue =
+    select.value;
+
+  let html = "";
+
+  topics.forEach(
+    topic => {
+
+      html += `
+        <option value="${escapeHtml(topic)}">
+          ${escapeHtml(topic)}
+        </option>
+      `;
+
+    }
+  );
+
+  if (!topics.length) {
+
+    html = `
+      <option value="その他">
+        その他
+      </option>
+    `;
+
+  }
+
+  html += `
+    <option value="その他">
+      その他
+    </option>
+  `;
+
+  select.innerHTML =
+    html;
+
+  const exists =
+    Array.from(
+      select.options
+    ).some(
+      option =>
+        option.value ===
+        oldValue
+    );
+
+  if (exists) {
+
+    select.value =
+      oldValue;
+
+  }
+
+}
+
+
+/* =========================
+   管理者認証
+========================= */
+
+async function authenticateAdmin() {
+
+  const input =
+    document.getElementById(
+      "adminToken"
+    );
+
+  const token =
+    input.value.trim();
+
+  if (!token) {
+
+    alert(
+      "管理者トークンを入力してください"
+    );
+
+    return;
+
+  }
+
+  const status =
+    document.getElementById(
+      "adminAuthStatus"
+    );
+
+  status.textContent =
+    "認証しています...";
+
+  status.classList.remove(
+    "success"
+  );
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/topics`,
+        {
+          method: "GET",
+          headers: {
+            "Authorization":
+              `Bearer ${token}`
+          }
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      adminToken = "";
+
+      status.textContent =
+        "管理者トークンが正しくありません。";
+
+      alert(
+        data.message ||
+        "管理者トークンが正しくありません"
+      );
+
+      return;
+
+    }
+
+    adminToken =
+      token;
+
+    editingTopics =
+      Array.isArray(data.topics)
+        ? [...data.topics]
+        : [];
+
+    status.textContent =
+      "管理者として認証されています。";
+
+    status.classList.add(
+      "success"
+    );
+
+    document.getElementById(
+      "adminPanel"
+    ).style.display =
+      "block";
+
+    renderAdminTopics();
+
+    // 管理者用の記事一覧を読み込む
+    await loadAdminNews();
+
+    // 追加：お知らせを読み込む
+    await loadAdminNotice();
+
+  } catch (error) {
+
+    console.error(error);
+
+    adminToken = "";
+
+    status.textContent =
+      "認証できませんでした。";
+
+    alert(
+      "管理者認証に失敗しました。"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   管理者：お知らせ読み込み（追加）
+========================= */
+
+async function loadAdminNotice() {
+
+  if (!adminToken) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/notice`,
+        {
+          method: "GET",
+
+          headers: {
+            "Authorization":
+              `Bearer ${adminToken}`
+          }
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      throw new Error(
+        data.message ||
+        "お知らせを取得できませんでした"
+      );
+
+    }
+
+    document.getElementById(
+      "adminNoticeText"
+    ).value =
+      data.notice || "";
+
+  } catch (error) {
+
+    console.error(
+      "管理者お知らせ読み込みエラー:",
+      error
+    );
+
+  }
+
+}
+
+
+/* =========================
+   管理者トピック表示
+========================= */
+
+function renderAdminTopics() {
+
+  const container =
+    document.getElementById(
+      "adminTopicList"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  if (!editingTopics.length) {
+
+    container.innerHTML =
+      `
+        <div class="empty">
+          トピックがありません。
+        </div>
+      `;
+
+    return;
+
+  }
+
+  container.innerHTML =
+    editingTopics.map(
+      (topic, index) => {
+
+        return `
+          <div
+            class="topic-setting-row">
+
+            <input
+              type="text"
+              maxlength="30"
+              value="${escapeHtml(topic)}"
+              oninput="updateTopicName(${index}, this.value)">
+
+            <div
+              class="topic-setting-actions">
+
+              <button
+                onclick="moveTopicUp(${index})"
+                title="上へ">
+
+                ↑
+
+              </button>
+
+              <button
+                onclick="moveTopicDown(${index})"
+                title="下へ">
+
+                ↓
+
+              </button>
+
+              <button
+                onclick="deleteTopic(${index})"
+                title="削除">
+
+                ×
+
+              </button>
+
+            </div>
+
+          </div>
+        `;
+
+      }
+    ).join("");
+
+}
+
+
+/* =========================
+   トピック名変更
+========================= */
+
+function updateTopicName(
+  index,
+  value
+) {
+
+  if (
+    index < 0 ||
+    index >= editingTopics.length
+  ) {
+    return;
+  }
+
+  editingTopics[index] =
+    value;
+
+}
+
+
+/* =========================
+   トピック追加
+========================= */
+
+function addTopic() {
+
+  const input =
+    document.getElementById(
+      "newTopicInput"
+    );
+
+  const value =
+    input.value.trim();
+
+  if (!value) {
+
+    alert(
+      "トピック名を入力してください"
+    );
+
+    return;
+
+  }
+
+  if (value.length > 30) {
+
+    alert(
+      "トピック名は30文字以内にしてください"
+    );
+
+    return;
+
+  }
+
+  const exists =
+    editingTopics.some(
+      topic =>
+        topic === value
+    );
+
+  if (exists) {
+
+    alert(
+      "同じ名前のトピックがあります"
+    );
+
+    return;
+
+  }
+
+  editingTopics.push(
+    value
+  );
+
+  input.value = "";
+
+  renderAdminTopics();
+
+}
+
+
+/* =========================
+   トピック削除
+========================= */
+
+function deleteTopic(index) {
+
+  if (
+    index < 0 ||
+    index >= editingTopics.length
+  ) {
+    return;
+  }
+
+  const name =
+    editingTopics[index];
+
+  const result =
+    confirm(
+      `「${name}」を削除しますか？`
+    );
+
+  if (!result) {
+    return;
+  }
+
+  editingTopics.splice(
+    index,
+    1
+  );
+
+  renderAdminTopics();
+
+}
+
+
+/* =========================
+   トピック上移動
+========================= */
+
+function moveTopicUp(index) {
+
+  if (
+    index <= 0 ||
+    index >= editingTopics.length
+  ) {
+    return;
+  }
+
+  const temp =
+    editingTopics[index - 1];
+
+  editingTopics[index - 1] =
+    editingTopics[index];
+
+  editingTopics[index] =
+    temp;
+
+  renderAdminTopics();
+
+}
+
+
+/* =========================
+   トピック下移動
+========================= */
+
+function moveTopicDown(index) {
+
+  if (
+    index < 0 ||
+    index >= editingTopics.length - 1
+  ) {
+    return;
+  }
+
+  const temp =
+    editingTopics[index + 1];
+
+  editingTopics[index + 1] =
+    editingTopics[index];
+
+  editingTopics[index] =
+    temp;
+
+  renderAdminTopics();
+
+}
+
+
+/* =========================
+   トピック保存
+========================= */
+
+async function saveTopics() {
+
+  if (!adminToken) {
+
+    alert(
+      "先に管理者認証をしてください"
+    );
+
+    return;
+
+  }
+
+  const cleaned =
+    editingTopics
+      .map(
+        topic =>
+          String(topic || "").trim()
+      )
+      .filter(
+        topic =>
+          topic.length > 0
+      );
+
+  if (!cleaned.length) {
+
+    alert(
+      "少なくとも1つのトピックを設定してください"
+    );
+
+    return;
+
+  }
+
+  const unique = [];
+
+  cleaned.forEach(
+    topic => {
+
+      if (
+        !unique.includes(topic)
+      ) {
+
+        unique.push(topic);
+
+      }
+
+    }
+  );
+
+  if (unique.length !== cleaned.length) {
+
+    alert(
+      "同じ名前のトピックが複数あるため、重複を削除して保存します。"
+    );
+
+  }
+
+  editingTopics =
+    unique;
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/topics`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+
+            "Authorization":
+              `Bearer ${adminToken}`
+          },
+
+          body: JSON.stringify({
+            topics: editingTopics
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      if (
+        response.status === 401
+      ) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display =
+          "none";
+
+        document.getElementById(
+          "adminAuthStatus"
+        ).textContent =
+          "管理者トークンが無効です。";
+
+      }
+
+      alert(
+        data.message ||
+        "トピックを保存できませんでした"
+      );
+
+      return;
+
+    }
+
+    topics =
+      Array.isArray(data.topics)
+        ? data.topics
+        : [...editingTopics];
+
+    editingTopics =
+      [...topics];
+
+    renderTopicNav();
+
+    renderGenreSelect();
+
+    renderAdminTopics();
+
+    alert(
+      "トピックを保存しました"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "トピックを保存できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   管理者：記事一覧読み込み
+========================= */
+
+async function loadAdminNews() {
+
+  const container =
+    document.getElementById(
+      "adminNewsList"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  if (!adminToken) {
+
+    container.innerHTML =
+      `<div class="empty">管理者認証が必要です。</div>`;
+
+    return;
+
+  }
+
+  container.innerHTML =
+    `<div class="empty">記事を読み込んでいます...</div>`;
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/news`,
+        {
+          method: "GET",
+          headers: {
+            "Authorization":
+              `Bearer ${adminToken}`
+          }
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      if (response.status === 401) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display = "none";
+
+        document.getElementById(
+          "adminAuthStatus"
+        ).textContent =
+          "管理者トークンが無効です。";
+
+      }
+
+      throw new Error(
+        data.message || "記事一覧を取得できませんでした"
+      );
+
+    }
+
+    const news =
+      data.news || [];
+
+    renderAdminNews(news);
+
+  } catch (error) {
+
+    console.error(
+      "管理者記事一覧エラー:",
+      error
+    );
+
+    container.innerHTML =
+      `<div class="empty">記事一覧を取得できませんでした。</div>`;
+
+  }
+
+}
+
+
+/* =========================
+   管理者：記事一覧表示
+========================= */
+
+function renderAdminNews(news) {
+
+  const container =
+    document.getElementById(
+      "adminNewsList"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  if (!news.length) {
+
+    container.innerHTML =
+      `<div class="empty">記事はありません。</div>`;
+
+    return;
+
+  }
+
+  container.innerHTML =
+    news.map(item => {
+
+      const hidden =
+        item.hidden === true;
+
+      const statusText =
+        hidden ? "非表示" : "公開中";
+
+      const buttonText =
+        hidden ? "再表示" : "非表示にする";
+
+      const buttonAction =
+        hidden ? "false" : "true";
+
+      return `
+        <div class="topic-setting-row">
+
+          <div style="flex:1; min-width:0;">
+
+            <div style="font-weight:bold; overflow-wrap:anywhere;">
+              ${escapeHtml(item.title || "タイトルなし")}
+            </div>
+
+            <div style="font-size:12px; color:#777; margin-top:5px;">
+              ${escapeHtml(item.genre || "その他")}
+              ・
+              ${formatDate(item.createdAt)}
+              ・
+              ${statusText}
+            </div>
+
+          </div>
+
+          <div class="topic-setting-actions">
+
+            <button
+              type="button"
+              title="${buttonText}"
+              onclick="setNewsHidden('${escapeJs(item.id)}', ${buttonAction})"
+              style="width:auto; padding:0 10px;">
+
+              ${buttonText}
+
+            </button>
+
+            <button
+              type="button"
+              title="完全削除"
+              onclick="deleteNews('${escapeJs(item.id)}')">
+
+              ×
+
+            </button>
+
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+}
+
+
+/* =========================
+   管理者：記事の非表示・再表示
+========================= */
+
+async function setNewsHidden(
+  id,
+  hidden
+) {
+
+  if (!adminToken) {
+
+    alert(
+      "先に管理者認証をしてください"
+    );
+
+    return;
+
+  }
+
+  const message =
+    hidden
+      ? "この記事を非表示にしますか？"
+      : "この記事を再表示しますか？";
+
+  if (!confirm(message)) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/news/${encodeURIComponent(id)}`,
+        {
+          method: "PATCH",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+
+            "Authorization":
+              `Bearer ${adminToken}`
+          },
+
+          body: JSON.stringify({
+            hidden
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      if (response.status === 401) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display = "none";
+
+      }
+
+      alert(
+        data.message ||
+        "記事の設定を変更できませんでした"
+      );
+
+      return;
+
+    }
+
+    await loadAdminNews();
+
+    await loadNews();
+
+    alert(
+      hidden
+        ? "記事を非表示にしました"
+        : "記事を再表示しました"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "記事の設定を変更できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   管理者：記事の完全削除
+========================= */
+
+async function deleteNews(id) {
+
+  if (!adminToken) {
+
+    alert(
+      "先に管理者認証をしてください"
+    );
+
+    return;
+
+  }
+
+  const result =
+    confirm(
+      "この記事を完全に削除しますか？\n\n削除した記事は元に戻せません。"
+    );
+
+  if (!result) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/news/${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+
+          headers: {
+            "Authorization":
+              `Bearer ${adminToken}`
+          }
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      if (response.status === 401) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display = "none";
+
+      }
+
+      alert(
+        data.message ||
+        "記事を削除できませんでした"
+      );
+
+      return;
+
+    }
+
+    await loadAdminNews();
+
+    await loadNews();
+
+    if (
+      currentNews &&
+      currentNews.id === id
+    ) {
+
+      closeModal("articleModal");
+
+      currentNews = null;
+
+    }
+
+    alert(
+      "記事を完全に削除しました"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "記事を削除できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   ニュース読み込み
+========================= */
+
+async function loadNews(
+  genre = ""
+) {
+
+  const container =
+    document.getElementById(
+      "newsContainer"
+    );
+
+  container.innerHTML =
+    `
+      <div class="empty">
+        ニュースを読み込んでいます...
+      </div>
+    `;
+
+  try {
+
+    const url =
+      genre
+        ? `${API_URL}/news?genre=${encodeURIComponent(genre)}`
+        : `${API_URL}/news`;
+
+    const response =
+      await fetch(url);
+
+    if (!response.ok) {
+
+      throw new Error(
+        "API error"
+      );
+
+    }
+
+    const data =
+      await response.json();
+
+    allNews =
+      data.news || [];
+
+    displayNews(
+      allNews
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    container.innerHTML =
+      `
+        <div class="empty">
+          ニュースを取得できませんでした。
+        </div>
+      `;
+
+  }
+
+}
+
+
+/* =========================
+   ニュース表示
+========================= */
+
+function displayNews(news) {
+
+  const container =
+    document.getElementById(
+      "newsContainer"
+    );
+
+  if (!news.length) {
+
+    container.innerHTML =
+      `
+        <div class="empty">
+          現在、表示できるニュースがありません。
+        </div>
+      `;
+
+    return;
+
+  }
+
+  container.innerHTML =
+    news.map(item => {
+
+      const image =
+        item.image
+          ? `
+            <img
+              src="${escapeHtml(item.image)}"
+              alt="">
+          `
+          : "";
+
+      return `
+        <article
+          class="news-card"
+          onclick="openArticle('${escapeJs(item.id)}')">
+
+          <div class="news-card-image">
+
+            ${image}
+
+          </div>
+
+          <div class="news-card-content">
+
+            <span class="genre">
+
+              ${escapeHtml(
+                item.genre ||
+                "その他"
+              )}
+
+            </span>
+
+            <h3>
+
+              ${escapeHtml(
+                item.title
+              )}
+
+            </h3>
+
+            <p>
+
+              ${escapeHtml(
+                item.summary ||
+                item.body?.slice(
+                  0,
+                  100
+                ) ||
+                ""
+              )}
+
+            </p>
+
+            <div class="news-date">
+
+              ${formatDate(
+                item.createdAt
+              )}
+
+            </div>
+
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+
+}
+
+
+/* =========================
+   検索
+========================= */
+
+function searchNews() {
+
+  const word =
+    document
+      .getElementById(
+        "searchInput"
+      )
+      .value
+      .toLowerCase();
+
+  if (!word) {
+
+    displayNews(
+      allNews
+    );
+
+    return;
+
+  }
+
+  const result =
+    allNews.filter(
+      item => {
+
+        return (
+
+          (item.title || "")
+            .toLowerCase()
+            .includes(word)
+
+          ||
+
+          (item.summary || "")
+            .toLowerCase()
+            .includes(word)
+
+          ||
+
+          (item.body || "")
+            .toLowerCase()
+            .includes(word)
+
+        );
+
+      }
+    );
+
+  displayNews(
+    result
+  );
+
+}
+
+
+/* =========================
+   記事詳細
+========================= */
+
+async function openArticle(id) {
+
+  currentNews =
+    allNews.find(
+      item =>
+        item.id === id
+    );
+
+  if (!currentNews) {
+    return;
+  }
+
+  document.getElementById(
+    "articleTitle"
+  ).textContent =
+    currentNews.title;
+
+  document.getElementById(
+    "articleMeta"
+  ).textContent =
+    `
+      ${currentNews.genre || "その他"}
+      ・
+      ${formatDate(
+        currentNews.createdAt
+      )}
+    `;
+
+  document.getElementById(
+    "articleBody"
+  ).textContent =
+    currentNews.body || "";
+
+  document.getElementById(
+    "articleModal"
+  ).style.display =
+    "block";
+
+  await loadComments(
+    id
+  );
+
+}
+
+
+/* =========================
+   コメント読み込み
+========================= */
+
+async function loadComments(newsId) {
+
+  const container =
+    document.getElementById(
+      "comments"
+    );
+
+  container.innerHTML =
+    "コメントを読み込んでいます...";
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/comments?newsId=${encodeURIComponent(newsId)}`
+      );
+
+    const data =
+      await response.json();
+
+    const comments =
+      data.comments || [];
+
+    if (!comments.length) {
+
+      container.innerHTML =
+        "<p>まだコメントはありません。</p>";
+
+      return;
+
+    }
+
+    container.innerHTML =
+      comments.map(comment => {
+
+        return `
+          <div class="comment">
+
+            <div
+              class="comment-name"
+              onclick="openProfile('${escapeJs(comment.userId)}')">
+
+              ${escapeHtml(
+                comment.displayName ||
+                "名無し"
+              )}
+
+            </div>
+
+            <div class="comment-text">
+
+              ${escapeHtml(
+                comment.text
+              )}
+
+            </div>
+
+          </div>
+        `;
+
+      }).join("");
+
+  } catch (error) {
+
+    container.innerHTML =
+      "<p>コメントを取得できませんでした。</p>";
+
+  }
+
+}
+
+
+/* =========================
+   コメント投稿
+========================= */
+
+async function postComment() {
+
+  if (!currentNews) {
+    return;
+  }
+
+  const input =
+    document.getElementById(
+      "commentInput"
+    );
+
+  const text =
+    input.value.trim();
+
+  if (!text) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/comments`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+
+            newsId:
+              currentNews.id,
+
+            userId:
+              getUserId(),
+
+            displayName:
+              getDisplayName(),
+
+            text:
+              text
+
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (!data.success) {
+
+      alert(
+        data.message ||
+        "コメントできませんでした"
+      );
+
+      return;
+
+    }
+
+    input.value = "";
+
+    await loadComments(
+      currentNews.id
+    );
+
+  } catch (error) {
+
+    alert(
+      "コメントを送信できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   マイページ
+========================= */
+
+async function openMyPage() {
+
+  document.getElementById(
+    "myPageModal"
+  ).style.display =
+    "block";
+
+  document.getElementById(
+    "myDisplayName"
+  ).textContent =
+    getDisplayName();
+
+  document.getElementById(
+    "myUserId"
+  ).textContent =
+    getUserId();
+
+  await loadFollowing();
+
+}
+
+
+/* =========================
+   ユーザー検索
+========================= */
+
+async function searchUsers() {
+
+  const input =
+    document.getElementById("userSearchInput");
+
+  const container =
+    document.getElementById("userSearchResults");
+
+  const name =
+    input.value.trim();
+
+  if (!name) {
+
+    container.innerHTML =
+      "<p>名前を入力してください。</p>";
+
+    return;
+
+  }
+
+  container.textContent =
+    "検索しています...";
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/users/search?name=${encodeURIComponent(name)}&excludeUserId=${encodeURIComponent(getUserId())}`
+      );
+
+    const data =
+      await response.json();
+
+    if (!response.ok || !data.success) {
+
+      throw new Error(
+        data.message || "検索に失敗しました"
+      );
+
+    }
+
+    const users =
+      data.users || [];
+
+    if (!users.length) {
+
+      container.innerHTML =
+        "<p>該当するユーザーはいません。</p>";
+
+      return;
+
+    }
+
+    container.innerHTML =
+      users.map(user => `
+
+        <div
+          class="follow-user"
+          onclick="openProfile('${escapeJs(user.userId)}')">
+
+          ${escapeHtml(user.displayName || "名無し")}
+
+        </div>
+
+      `).join("");
+
+  } catch (error) {
+
+    console.error(
+      "ユーザー検索エラー:",
+      error
+    );
+
+    container.textContent =
+      "ユーザーを検索できませんでした。";
+
+  }
+
+}
+
+
+/* =========================
+   フォロー一覧
+========================= */
+
+async function loadFollowing() {
+
+  const container =
+    document.getElementById(
+      "followingList"
+    );
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/following?userId=${encodeURIComponent(getUserId())}`
+      );
+
+    const data =
+      await response.json();
+
+    const list =
+      data.following || [];
+
+    if (!list.length) {
+
+      container.innerHTML =
+        "<p>まだフォローしていません。</p>";
+
+      return;
+
+    }
+
+    const users =
+      await Promise.all(
+
+        list.map(
+          async item => {
+
+            try {
+
+              const response =
+                await fetch(
+                  `${API_URL}/user?userId=${encodeURIComponent(item.targetUserId)}`
+                );
+
+              const data =
+                await response.json();
+
+              return {
+
+                userId:
+                  item.targetUserId,
+
+                displayName:
+                  data.user?.displayName ||
+                  "名無し"
+
+              };
+
+            } catch {
+
+              return {
+
+                userId:
+                  item.targetUserId,
+
+                displayName:
+                  "名無し"
+
+              };
+
+            }
+
+          }
+        )
+
+      );
+
+    container.innerHTML =
+      users.map(user => {
+
+        return `
+          <div
+            class="follow-user"
+            onclick="openProfile('${escapeJs(user.userId)}')">
+
+            ${escapeHtml(
+              user.displayName
+            )}
+
+          </div>
+        `;
+
+      }).join("");
+
+  } catch (error) {
+
+    container.innerHTML =
+      "<p>フォロー情報を取得できませんでした。</p>";
+
+  }
+
+}
+
+
+/* =========================
+   名前変更画面
+========================= */
+
+function openEditName() {
+
+  document.getElementById(
+    "displayNameInput"
+  ).value =
+    getDisplayName();
+
+  document.getElementById(
+    "nameModal"
+  ).style.display =
+    "block";
+
+}
+
+
+/* =========================
+   名前保存
+========================= */
+
+async function saveDisplayName() {
+
+  const input =
+    document.getElementById(
+      "displayNameInput"
+    );
+
+  const name =
+    input.value.trim();
+
+  if (!name) {
+
+    alert(
+      "名前を入力してください"
+    );
+
+    return;
+
+  }
+
+  if (name.length > 30) {
+
+    alert(
+      "名前は30文字以内にしてください"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/user`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+
+            userId:
+              getUserId(),
+
+            displayName:
+              name
+
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (!data.success) {
+
+      alert(
+        data.message ||
+        "名前を保存できませんでした"
+      );
+
+      return;
+
+    }
+
+    localStorage.setItem(
+      "newsHubDisplayName",
+      name
+    );
+
+    document.getElementById(
+      "myDisplayName"
+    ).textContent =
+      name;
+
+    closeModal(
+      "nameModal"
+    );
+
+  } catch (error) {
+
+    alert(
+      "名前を保存できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   プロフィール
+========================= */
+
+async function openProfile(userId) {
+
+  currentProfileUserId =
+    userId;
+
+  document.getElementById(
+    "profileModal"
+  ).style.display =
+    "block";
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/user?userId=${encodeURIComponent(userId)}`
+      );
+
+    const data =
+      await response.json();
+
+    const user =
+      data.user || {};
+
+    document.getElementById(
+      "profileDisplayName"
+    ).textContent =
+      user.displayName || "名無し";
+
+    document.getElementById(
+      "profileUserId"
+    ).textContent =
+      user.userId || userId;
+
+  } catch (error) {
+
+    document.getElementById(
+      "profileDisplayName"
+    ).textContent =
+      "名無し";
+
+    document.getElementById(
+      "profileUserId"
+    ).textContent =
+      userId;
+
+  }
+
+  const button =
+    document.getElementById(
+      "followButton"
+    );
+
+  button.textContent =
+    "フォローする";
+
+  button.onclick =
+    () =>
+      toggleFollow(userId);
+
+}
+
+
+/* =========================
+   フォロー
+========================= */
+
+async function toggleFollow(userId) {
+
+  if (
+    userId ===
+    getUserId()
+  ) {
+
+    alert(
+      "自分自身はフォローできません"
+    );
+
+    return;
+
+  }
+
+  const button =
+    document.getElementById(
+      "followButton"
+    );
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/follow`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+
+            userId:
+              getUserId(),
+
+            targetUserId:
+              userId
+
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (data.success) {
+
+      button.textContent =
+        "フォロー中";
+
+    }
+
+  } catch (error) {
+
+    alert(
+      "フォローできませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   プロフィールからチャット
+========================= */
+
+function openChatFromProfile() {
+
+  if (!currentProfileUserId) {
+    return;
+  }
+
+  if (
+    currentProfileUserId ===
+    getUserId()
+  ) {
+
+    alert(
+      "自分とはチャットできません"
+    );
+
+    return;
+
+  }
+
+  currentChatUserId =
+    currentProfileUserId;
+
+  closeModal(
+    "profileModal"
+  );
+
+  document.getElementById(
+    "chatModal"
+  ).style.display =
+    "block";
+
+  loadChat();
+
+}
+
+
+/* =========================
+   チャット読み込み
+========================= */
+
+async function loadChat() {
+
+  const list =
+    document.getElementById(
+      "chatList"
+    );
+
+  list.innerHTML =
+    "チャットを読み込んでいます...";
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(currentChatUserId)}`
+      );
+
+    const data =
+      await response.json();
+
+    const messages =
+      data.messages || [];
+
+    if (!messages.length) {
+
+      list.innerHTML =
+        "<p>まだメッセージはありません。</p>";
+
+      return;
+
+    }
+
+    list.innerHTML =
+      messages.map(message => {
+
+        const mine =
+          message.userId ===
+          getUserId();
+
+        return `
+          <div
+            class="chat-message ${mine ? "mine" : ""}">
+
+            <div class="chat-bubble">
+
+              <div class="chat-name">
+
+                ${escapeHtml(
+                  message.displayName ||
+                  "名無し"
+                )}
+
+              </div>
+
+              ${escapeHtml(
+                message.text
+              )}
+
+            </div>
+
+          </div>
+        `;
+
+      }).join("");
+
+    list.scrollTop =
+      list.scrollHeight;
+
+  } catch (error) {
+
+    list.innerHTML =
+      "<p>チャットを取得できませんでした。</p>";
+
+  }
+
+}
+
+
+/* =========================
+   チャット送信
+========================= */
+
+async function sendChat() {
+
+  const input =
+    document.getElementById(
+      "chatInput"
+    );
+
+  const text =
+    input.value.trim();
+
+  if (!text) {
+    return;
+  }
+
+  if (!currentChatUserId) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/chat`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+
+            userId:
+              getUserId(),
+
+            targetUserId:
+              currentChatUserId,
+
+            displayName:
+              getDisplayName(),
+
+            text:
+              text
+
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (!data.success) {
+
+      alert(
+        data.message ||
+        "送信できませんでした"
+      );
+
+      return;
+
+    }
+
+    input.value = "";
+
+    await loadChat();
+
+  } catch (error) {
+
+    alert(
+      "メッセージを送信できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   投稿画面
+========================= */
+
+function openAdmin() {
+
+  document.getElementById(
+    "adminModal"
+  ).style.display =
+    "block";
+
+  if (adminToken) {
+
+    document.getElementById(
+      "adminPanel"
+    ).style.display =
+      "block";
+
+    document.getElementById(
+      "adminAuthStatus"
+    ).textContent =
+      "管理者として認証されています。";
+
+    document.getElementById(
+      "adminAuthStatus"
+    ).classList.add(
+      "success"
+    );
+
+    renderAdminTopics();
+
+    loadAdminNews();
+
+    // 追加：管理者画面を開くたびにお知らせを読み込む
+    loadAdminNotice();
+
+  } else {
+
+    document.getElementById(
+      "adminPanel"
+    ).style.display =
+      "none";
+
+  }
+
+}
+
+
+/* =========================
+   ニュース投稿
+========================= */
+
+async function createNews() {
+
+  if (!adminToken) {
+
+    alert(
+      "先に管理者として認証してください"
+    );
+
+    return;
+
+  }
+
+  const title =
+    document.getElementById(
+      "newsTitle"
+    ).value.trim();
+
+  const summary =
+    document.getElementById(
+      "newsSummary"
+    ).value.trim();
+
+  const genre =
+    document.getElementById(
+      "newsGenre"
+    ).value;
+
+  const body =
+    document.getElementById(
+      "newsBody"
+    ).value.trim();
+
+  const image =
+    document.getElementById(
+      "newsImage"
+    ).value.trim();
+
+  if (
+    !title ||
+    !body
+  ) {
+
+    alert(
+      "タイトルと本文を入力してください"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/admin/news`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+
+            "Authorization":
+              `Bearer ${adminToken}`
+          },
+
+          body: JSON.stringify({
+
+            title,
+            summary,
+            genre,
+            body,
+            image
+
+          })
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (!data.success) {
+
+      if (
+        response.status === 401
+      ) {
+
+        adminToken = "";
+
+        document.getElementById(
+          "adminPanel"
+        ).style.display =
+          "none";
+
+        document.getElementById(
+          "adminAuthStatus"
+        ).textContent =
+          "管理者トークンが無効です。";
+
+      }
+
+      alert(
+        data.message ||
+        "ニュースを作成できませんでした"
+      );
+
+      return;
+
+    }
+
+    alert(
+      "ニュースを公開しました"
+    );
+
+    document.getElementById(
+      "newsTitle"
+    ).value = "";
+
+    document.getElementById(
+      "newsSummary"
+    ).value = "";
+
+    document.getElementById(
+      "newsBody"
+    ).value = "";
+
+    document.getElementById(
+      "newsImage"
+    ).value = "";
+
+    await loadNews();
+
+    await loadAdminNews();
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "ニュースを公開できませんでした"
+    );
+
+  }
+
+}
+
+
+/* =========================
+   モーダルを閉じる
+========================= */
+
+function closeModal(id) {
+
+  document.getElementById(
+    id
+  ).style.display =
+    "none";
+
+}
+
+
+window.addEventListener(
+  "click",
+  event => {
+
+    document
+      .querySelectorAll(
+        ".modal"
+      )
+      .forEach(
+        modal => {
+
+          if (
+            event.target ===
+            modal
+          ) {
+
+            modal.style.display =
+              "none";
+
+          }
+
+        }
+      );
+
+  }
+);
+
+
+/* =========================
+   日付
+========================= */
+
+function formatDate(date) {
+
+  if (!date) {
+    return "";
+  }
+
+  return new Date(
+    date
+  ).toLocaleString(
+    "ja-JP"
+  );
+
+}
+
+
+/* =========================
+   HTMLエスケープ
+========================= */
+
+function escapeHtml(value) {
+
+  return String(
+    value || ""
+  )
+
+    .replaceAll(
+      "&",
+      "&amp;"
+    )
+
+    .replaceAll(
+      "<",
+      "&lt;"
+    )
+
+    .replaceAll(
+      ">",
+      "&gt;"
+    )
+
+    .replaceAll(
+      '"',
+      "&quot;"
+    )
+
+    .replaceAll(
+      "'",
+      "&#039;"
+    );
+
+}
+
+
+/* =========================
+   JavaScript用エスケープ
+========================= */
+
+function escapeJs(value) {
+
+  return String(
+    value || ""
+  )
+
+    .replaceAll(
+      "\\",
+      "\\\\"
+    )
+
+    .replaceAll(
+      "'",
+      "\\'"
+    )
+
+    .replaceAll(
+      "\n",
+      "\\n"
+    )
+
+    .replaceAll(
+      "\r",
+      "\\r"
+    );
+
+}
+
+
+/* =========================
+   起動
+========================= */
+
+async function init() {
+
+  getUserId();
+
+  await loadUser();
+
+  await loadTopics();
+
+  // 追加：トップページのお知らせを読み込む
+  await loadNotice();
+
+  const name =
+    getDisplayName();
+
+  if (
+    name === "名無し" &&
+    !localStorage.getItem(
+      "newsHubNameAsked"
+    )
+  ) {
+
+    localStorage.setItem(
+      "newsHubNameAsked",
+      "1"
+    );
+
+    document.getElementById(
+      "displayNameInput"
+    ).value = "";
+
+    document.getElementById(
+      "nameModal"
+    ).style.display =
+      "block";
+
+  }
+
+  await loadNews();
+
+}
+
+
+init();
+
+</script>
+
+</body>
+</html>
