@@ -1294,6 +1294,24 @@ Melodia News
 </div>
 
 
+<!-- =========================
+     フォロワー（追加）
+========================= -->
+
+<hr>
+
+
+<h3>
+フォロワー
+</h3>
+
+
+<div
+  id="followersList"
+  class="follow-list">
+</div>
+
+
 </div>
 
 </div>
@@ -1783,6 +1801,19 @@ let currentNews = null;
 let currentProfileUserId = null;
 
 let currentChatUserId = null;
+
+
+/*
+   チャット自動更新用（追加）
+*/
+
+let chatPollTimer = null;
+
+let chatSignature = "";
+
+let chatFetching = false;
+
+const CHAT_POLL_INTERVAL = 3000;
 
 
 /*
@@ -3682,6 +3713,9 @@ async function openMyPage() {
 
   await loadFollowing();
 
+  // 追加：フォロワー一覧も読み込む
+  await loadFollowers();
+
 }
 
 
@@ -3870,6 +3904,88 @@ async function loadFollowing() {
 
     container.innerHTML =
       "<p>フォロー情報を取得できませんでした。</p>";
+
+  }
+
+}
+
+
+/* =========================
+   フォロワー一覧（追加）
+========================= */
+
+async function loadFollowers() {
+
+  const container =
+    document.getElementById(
+      "followersList"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/followers?userId=${encodeURIComponent(getUserId())}`
+      );
+
+    const data =
+      await response.json();
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+
+      throw new Error(
+        data.message ||
+        "フォロワーを取得できませんでした"
+      );
+
+    }
+
+    const list =
+      data.followers || [];
+
+    if (!list.length) {
+
+      container.innerHTML =
+        "<p>まだフォロワーはいません。</p>";
+
+      return;
+
+    }
+
+    container.innerHTML =
+      list.map(user => {
+
+        return `
+          <div
+            class="follow-user"
+            onclick="openProfile('${escapeJs(user.userId)}')">
+
+            ${escapeHtml(
+              user.displayName ||
+              "名無し"
+            )}
+
+          </div>
+        `;
+
+      }).join("");
+
+  } catch (error) {
+
+    console.error(
+      "フォロワー読み込みエラー:",
+      error
+    );
+
+    container.innerHTML =
+      "<p>フォロワー情報を取得できませんでした。</p>";
 
   }
 
@@ -4164,7 +4280,108 @@ function openChatFromProfile() {
   ).style.display =
     "block";
 
+  // 追加：別の相手のチャットに切り替えたときに備えてリセット
+  chatSignature = "";
+
   loadChat();
+
+  // 追加：チャットを開いている間、新着を自動で取得
+  startChatPolling();
+
+}
+
+
+/* =========================
+   チャット表示（追加）
+   ※ 表示内容・デザインは従来と同じ
+========================= */
+
+function renderChat(
+  messages,
+  forceScroll = false
+) {
+
+  const list =
+    document.getElementById(
+      "chatList"
+    );
+
+  // 読んでいる途中で下に飛ばされないよう、
+  // 最下部付近にいるときだけ自動スクロール
+  const nearBottom =
+    list.scrollHeight -
+    list.scrollTop -
+    list.clientHeight < 80;
+
+  if (!messages.length) {
+
+    list.innerHTML =
+      "<p>まだメッセージはありません。</p>";
+
+    return;
+
+  }
+
+  list.innerHTML =
+    messages.map(message => {
+
+      const mine =
+        message.userId ===
+        getUserId();
+
+      return `
+        <div
+          class="chat-message ${mine ? "mine" : ""}">
+
+          <div class="chat-bubble">
+
+            <div class="chat-name">
+
+              ${escapeHtml(
+                message.displayName ||
+                "名無し"
+              )}
+
+            </div>
+
+            ${escapeHtml(
+              message.text
+            )}
+
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+  if (
+    forceScroll ||
+    nearBottom
+  ) {
+
+    list.scrollTop =
+      list.scrollHeight;
+
+  }
+
+}
+
+
+/* =========================
+   チャットの変化検出用（追加）
+========================= */
+
+function makeChatSignature(messages) {
+
+  const last =
+    messages[messages.length - 1];
+
+  return (
+    messages.length +
+    ":" +
+    (last ? last.id : "")
+  );
 
 }
 
@@ -4196,55 +4413,141 @@ async function loadChat() {
     const messages =
       data.messages || [];
 
-    if (!messages.length) {
+    chatSignature =
+      makeChatSignature(messages);
 
-      list.innerHTML =
-        "<p>まだメッセージはありません。</p>";
-
-      return;
-
-    }
-
-    list.innerHTML =
-      messages.map(message => {
-
-        const mine =
-          message.userId ===
-          getUserId();
-
-        return `
-          <div
-            class="chat-message ${mine ? "mine" : ""}">
-
-            <div class="chat-bubble">
-
-              <div class="chat-name">
-
-                ${escapeHtml(
-                  message.displayName ||
-                  "名無し"
-                )}
-
-              </div>
-
-              ${escapeHtml(
-                message.text
-              )}
-
-            </div>
-
-          </div>
-        `;
-
-      }).join("");
-
-    list.scrollTop =
-      list.scrollHeight;
+    renderChat(
+      messages,
+      true
+    );
 
   } catch (error) {
 
     list.innerHTML =
       "<p>チャットを取得できませんでした。</p>";
+
+  }
+
+}
+
+
+/* =========================
+   チャット自動更新（追加）
+========================= */
+
+function startChatPolling() {
+
+  stopChatPolling();
+
+  chatPollTimer =
+    setInterval(
+      refreshChat,
+      CHAT_POLL_INTERVAL
+    );
+
+}
+
+
+function stopChatPolling() {
+
+  if (chatPollTimer) {
+
+    clearInterval(
+      chatPollTimer
+    );
+
+    chatPollTimer = null;
+
+  }
+
+}
+
+
+async function refreshChat() {
+
+  const modal =
+    document.getElementById(
+      "chatModal"
+    );
+
+  // チャットが閉じられていたら自動更新を止める
+  if (
+    modal.style.display !== "block" ||
+    !currentChatUserId
+  ) {
+
+    stopChatPolling();
+
+    return;
+
+  }
+
+  // タブが裏にあるときは取得しない
+  if (document.hidden) {
+    return;
+  }
+
+  // 前回の取得が終わっていなければ待つ
+  if (chatFetching) {
+    return;
+  }
+
+  chatFetching = true;
+
+  const targetUserId =
+    currentChatUserId;
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(targetUserId)}`
+      );
+
+    const data =
+      await response.json();
+
+    // 取得中に閉じた・相手が変わった場合は何もしない
+    if (
+      modal.style.display !== "block" ||
+      targetUserId !== currentChatUserId
+    ) {
+      return;
+    }
+
+    if (
+      !response.ok ||
+      !data.success
+    ) {
+      return;
+    }
+
+    const messages =
+      data.messages || [];
+
+    const signature =
+      makeChatSignature(messages);
+
+    // 新しいメッセージがあるときだけ画面を更新
+    if (signature === chatSignature) {
+      return;
+    }
+
+    chatSignature =
+      signature;
+
+    renderChat(messages);
+
+  } catch (error) {
+
+    console.error(
+      "チャット自動更新エラー:",
+      error
+    );
+
+  } finally {
+
+    chatFetching = false;
 
   }
 
@@ -4543,6 +4846,13 @@ function closeModal(id) {
   ).style.display =
     "none";
 
+  // 追加：チャットを閉じたら自動更新を止める
+  if (id === "chatModal") {
+
+    stopChatPolling();
+
+  }
+
 }
 
 
@@ -4565,10 +4875,35 @@ window.addEventListener(
             modal.style.display =
               "none";
 
+            // 追加：チャットの外側をタップして閉じた場合も停止
+            if (modal.id === "chatModal") {
+
+              stopChatPolling();
+
+            }
+
           }
 
         }
       );
+
+  }
+);
+
+
+/* =========================
+   タブに戻ったらすぐ更新（追加）
+========================= */
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (!document.hidden) {
+
+      refreshChat();
+
+    }
 
   }
 );
