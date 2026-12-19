@@ -1804,6 +1804,15 @@ let currentChatUserId = null;
 
 
 /*
+   フォロー解除用（追加）
+*/
+
+let profileFollowing = false;
+
+const followOverrides = {};
+
+
+/*
    チャット自動更新用（追加）
 */
 
@@ -1813,7 +1822,9 @@ let chatSignature = "";
 
 let chatFetching = false;
 
-const CHAT_POLL_INTERVAL = 3000;
+let chatLatestTime = "";
+
+const CHAT_POLL_INTERVAL = 2000;
 
 
 /*
@@ -3826,7 +3837,13 @@ async function loadFollowing() {
       await response.json();
 
     const list =
-      data.following || [];
+      (data.following || []).filter(
+        item =>
+          applyFollowOverride(
+            item.targetUserId,
+            true
+          )
+      );
 
     if (!list.length) {
 
@@ -4165,12 +4182,30 @@ async function openProfile(userId) {
       "followButton"
     );
 
+  profileFollowing = false;
+
   button.textContent =
     "フォローする";
 
   button.onclick =
     () =>
       toggleFollow(userId);
+
+  // 追加：すでにフォローしているか確認して表示を切り替える
+  const following =
+    await checkFollowing(userId);
+
+  if (currentProfileUserId === userId) {
+
+    profileFollowing =
+      following;
+
+    button.textContent =
+      following
+        ? "フォロー解除"
+        : "フォローする";
+
+  }
 
 }
 
@@ -4199,13 +4234,33 @@ async function toggleFollow(userId) {
       "followButton"
     );
 
+  // 追加：フォロー中なら解除、そうでなければフォロー
+  const unfollow =
+    profileFollowing;
+
+  if (
+    unfollow &&
+    !confirm(
+      "フォローを解除しますか？"
+    )
+  ) {
+
+    return;
+
+  }
+
+  button.disabled = true;
+
   try {
 
     const response =
       await fetch(
         `${API_URL}/follow`,
         {
-          method: "POST",
+          method:
+            unfollow
+              ? "DELETE"
+              : "POST",
 
           headers: {
             "Content-Type":
@@ -4229,15 +4284,108 @@ async function toggleFollow(userId) {
 
     if (data.success) {
 
+      profileFollowing =
+        !unfollow;
+
+      followOverrides[userId] = {
+        value: profileFollowing,
+        time: Date.now()
+      };
+
       button.textContent =
-        "フォロー中";
+        profileFollowing
+          ? "フォロー解除"
+          : "フォローする";
+
+      // マイページのフォロー中一覧も更新
+      loadFollowing();
+
+    } else {
+
+      alert(
+        data.message ||
+        (
+          unfollow
+            ? "フォローを解除できませんでした"
+            : "フォローできませんでした"
+        )
+      );
 
     }
 
   } catch (error) {
 
     alert(
-      "フォローできませんでした"
+      unfollow
+        ? "フォローを解除できませんでした"
+        : "フォローできませんでした"
+    );
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+
+/* =========================
+   フォロー状態の確認（追加）
+========================= */
+
+function applyFollowOverride(
+  userId,
+  serverValue
+) {
+
+  const override =
+    followOverrides[userId];
+
+  // 保存直後は、サーバーの一覧に反映されるまで
+  // 少し時間がかかることがあるので、操作結果を優先する
+  if (
+    override &&
+    Date.now() - override.time < 90000
+  ) {
+
+    return override.value;
+
+  }
+
+  return serverValue;
+
+}
+
+
+async function checkFollowing(userId) {
+
+  try {
+
+    const response =
+      await fetch(
+        `${API_URL}/following?userId=${encodeURIComponent(getUserId())}`
+      );
+
+    const data =
+      await response.json();
+
+    const serverValue =
+      (data.following || []).some(
+        item =>
+          item.targetUserId === userId
+      );
+
+    return applyFollowOverride(
+      userId,
+      serverValue
+    );
+
+  } catch (error) {
+
+    return applyFollowOverride(
+      userId,
+      false
     );
 
   }
@@ -4282,6 +4430,8 @@ function openChatFromProfile() {
 
   // 追加：別の相手のチャットに切り替えたときに備えてリセット
   chatSignature = "";
+
+  chatLatestTime = "";
 
   loadChat();
 
@@ -4372,6 +4522,18 @@ function renderChat(
    チャットの変化検出用（追加）
 ========================= */
 
+function getLatestTime(messages) {
+
+  const last =
+    messages[messages.length - 1];
+
+  return last
+    ? (last.createdAt || "")
+    : "";
+
+}
+
+
 function makeChatSignature(messages) {
 
   const last =
@@ -4404,7 +4566,10 @@ async function loadChat() {
 
     const response =
       await fetch(
-        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(currentChatUserId)}`
+        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(currentChatUserId)}&_=${Date.now()}`,
+        {
+          cache: "no-store"
+        }
       );
 
     const data =
@@ -4415,6 +4580,9 @@ async function loadChat() {
 
     chatSignature =
       makeChatSignature(messages);
+
+    chatLatestTime =
+      getLatestTime(messages);
 
     renderChat(
       messages,
@@ -4501,7 +4669,10 @@ async function refreshChat() {
 
     const response =
       await fetch(
-        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(targetUserId)}`
+        `${API_URL}/chat?userId=${encodeURIComponent(getUserId())}&targetUserId=${encodeURIComponent(targetUserId)}&_=${Date.now()}`,
+        {
+          cache: "no-store"
+        }
       );
 
     const data =
@@ -4525,6 +4696,12 @@ async function refreshChat() {
     const messages =
       data.messages || [];
 
+    // 古いデータが返ってきた場合は無視
+    // （自分が送ったメッセージが一瞬消えるのを防ぐ）
+    if (getLatestTime(messages) < chatLatestTime) {
+      return;
+    }
+
     const signature =
       makeChatSignature(messages);
 
@@ -4535,6 +4712,9 @@ async function refreshChat() {
 
     chatSignature =
       signature;
+
+    chatLatestTime =
+      getLatestTime(messages);
 
     renderChat(messages);
 
@@ -4623,7 +4803,20 @@ async function sendChat() {
 
     input.value = "";
 
-    await loadChat();
+    // 追加：送信結果として返ってきた最新の一覧をそのまま表示
+    const sentMessages =
+      data.messages || [];
+
+    chatSignature =
+      makeChatSignature(sentMessages);
+
+    chatLatestTime =
+      getLatestTime(sentMessages);
+
+    renderChat(
+      sentMessages,
+      true
+    );
 
   } catch (error) {
 
@@ -4894,6 +5087,16 @@ window.addEventListener(
 /* =========================
    タブに戻ったらすぐ更新（追加）
 ========================= */
+
+window.addEventListener(
+  "focus",
+  () => {
+
+    refreshChat();
+
+  }
+);
+
 
 document.addEventListener(
   "visibilitychange",
